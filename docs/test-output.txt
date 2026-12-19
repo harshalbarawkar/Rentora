@@ -1,0 +1,17 @@
+✔ Discount boundaries, invalid ranges, overdue fees (1.774029ms)
+▶ Isolated MongoDB and Express
+  ✔ Role boundaries and validation (33.396307ms)
+  ✔ Register, verify email once, create and edit a listing, enforce ownership (139.344908ms)
+  ✔ Concurrent overlapping approvals: one winner, one 409 (32.605969ms)
+  ✔ Reject forgery and duplicate capture, verify signed checkout with fake provider (25.245624ms)
+  ✔ Pickup, reminders, extension, return, deduction rules and review (56.60953ms)
+  ✔ One incident per route after repeated server errors (36.989544ms)
+✔ Isolated MongoDB and Express (1816.327498ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2544.772994

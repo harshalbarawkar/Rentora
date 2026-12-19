@@ -1,0 +1,627 @@
+.strip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  color: #fff8e9;
+  background: #133b33;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 5px 5%;
+}
+.strip span,
+.careHeading,
+.userTools,
+.capsule,
+.weekly,
+.earn,
+.condition > summary,
+.drop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.strip span {
+  animation: rise 0.4s;
+}
+.strip svg {
+  flex: none;
+  color: #ffd19d;
+}
+.strip button {
+  padding: 6px;
+  background: none;
+  border: 0;
+  color: white;
+}
+.strip button:hover:not(:disabled) {
+  background: #ffffff20;
+}
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #fffefaf5;
+  backdrop-filter: blur(18px);
+}
+.top nav {
+  min-height: 100px;
+  justify-content: space-between;
+  gap: 22px;
+  width: 92%;
+  max-width: 1500px;
+}
+.top nav .logo {
+  margin: 0;
+  flex: none;
+}
+.rail {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.capsule {
+  background: #153733;
+  position: relative;
+  border-radius: 36px;
+  padding: 6px;
+  gap: 3px;
+  isolation: isolate;
+}
+.capsule button:not(.primary) {
+  flex: none;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #fdfdf8;
+  padding: 14px clamp(12px, 1.2vw, 23px);
+  white-space: nowrap;
+  gap: 9px;
+}
+.capsule svg {
+  width: 17px;
+  height: 17px;
+}
+.capsule button:not(.primary):hover:not(:disabled) {
+  background: #ffffff14;
+  color: #fff3d9;
+  transform: none;
+}
+.capsule button[aria-current]:not(.primary),
+.capsule button[aria-current]:not(.primary):hover:not(:disabled) {
+  color: #153733;
+}
+.slide {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  background: #fffdf6;
+  border-radius: 30px;
+  z-index: -1;
+  transition:
+    transform 0.42s cubic-bezier(0.24, 1.3, 0.41, 1),
+    width 0.32s;
+}
+.capsule .where span {
+  max-width: 105px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.capsule .where svg:last-child {
+  width: 14px;
+}
+.capsule em {
+  font-style: normal;
+  font-size: 12px;
+}
+.userTools {
+  flex: none;
+  gap: 23px;
+}
+.userTools .spec {
+  padding: 14px 21px;
+  border-radius: 24px;
+}
+.userTools .account {
+  text-transform: capitalize;
+}
+main.scene {
+  padding-top: 36px;
+}
+.scene .hero {
+  padding: clamp(48px, 4.4vw, 80px) 5.5%;
+}
+.scene .categories {
+  padding: 36px 0 22px;
+  gap: 14px;
+  scroll-margin-top: 116px;
+}
+.scene .bar {
+  margin: 16px 0 28px;
+  gap: 14px;
+}
+.scene .bar h2 {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+.scene .grid {
+  gap: 42px 26px;
+}
+.scene > h2,
+.steps > h2 {
+  margin-top: 60px;
+  margin-bottom: 28px;
+}
+.more {
+  margin: 36px auto 0;
+  padding: 14px 28px;
+  border-radius: 26px;
+}
+.pair,
+.careGrid,
+.proofs,
+.steps > div:first-of-type {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+.careGrid {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 42px;
+}
+.carePage {
+  max-width: 1170px;
+  margin: 0 auto;
+}
+.careHeading {
+  gap: 16px;
+  margin: 6px 0 32px;
+}
+.careHeading h2,
+.careBox h3,
+.weekly h2,
+.earn h2 {
+  margin: 0;
+}
+.careHeading svg,
+.steps section svg {
+  color: var(--orange);
+}
+.careBox,
+.steps section,
+.condition {
+  border: 1px solid #dce5df;
+  background: white;
+  padding: clamp(22px, 3vw, 42px);
+  border-radius: 24px;
+}
+.careGrid .stack,
+.ticket {
+  gap: 22px;
+}
+.careBox h3 {
+  font-size: 22px;
+}
+.careBox label {
+  gap: 10px;
+  font-weight: 650;
+  text-transform: none;
+}
+.careBox textarea,
+.careBox input,
+.careBox select,
+.condition input {
+  max-width: 100%;
+  font: inherit;
+  padding: 14px;
+  border: 1px solid #d7dfda;
+  border-radius: 13px;
+  resize: vertical;
+  font-weight: 450;
+}
+.careBox small,
+.careBox p {
+  line-height: 1.65;
+}
+.careBox details:not(.proof) {
+  border-top: 1px solid #e1e8e2;
+  margin-top: 18px;
+  padding-top: 18px;
+}
+.careBox aside {
+  align-self: start;
+}
+aside.careBox summary {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 650;
+  gap: 18px;
+  padding: 9px 0;
+}
+aside.careBox summary svg {
+  flex: none;
+}
+aside.careBox details[open] svg {
+  transform: rotate(45deg);
+}
+.drop {
+  border: 1px dashed #6d978b;
+  border-radius: 15px;
+  background: #f2f7f3;
+  padding: 22px;
+}
+.drop input {
+  border: 0;
+}
+.proofs {
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 14px;
+}
+.proof summary {
+  list-style: none;
+  padding: 0;
+}
+.proof img {
+  width: 100%;
+  border-radius: 13px;
+  max-height: 480px;
+  object-fit: contain;
+}
+.proof summary img {
+  height: 150px;
+  object-fit: cover;
+}
+.proof[open] summary img {
+  display: none;
+}
+.proof[open] {
+  grid-column: 1/-1;
+}
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.timeline li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #727c76;
+  padding: 10px 0;
+  flex-wrap: wrap;
+}
+.timeline i {
+  border-radius: 50%;
+  background: #eee;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  width: 24px;
+  height: 24px;
+  font-style: normal;
+}
+.timeline .reached {
+  color: var(--ink);
+  font-weight: 700;
+}
+.reached i {
+  background: var(--ink);
+  color: white;
+}
+.response,
+.condition {
+  background: #f3f7f2;
+  padding: 22px;
+  border-radius: 18px;
+}
+.condition > summary {
+  padding: 0;
+  font-weight: bold;
+}
+.condition > summary:after {
+  content: "+";
+  margin-left: auto;
+}
+.condition[open] > summary:after {
+  content: "−";
+}
+.condition .pair {
+  margin-top: 26px;
+}
+.condition .pair section {
+  min-width: 0;
+}
+.condition form {
+  width: 100%;
+  align-items: stretch;
+}
+.scene > .panel {
+  padding: 28px;
+  margin: 22px 0;
+  gap: 20px;
+}
+.weekly,
+.earn {
+  padding: 42px 5%;
+  justify-content: space-between;
+  border-radius: 26px;
+  margin-top: 60px;
+  background: #fbeadf;
+  gap: 30px;
+}
+.weekly p,
+.earn p {
+  margin-bottom: 0;
+}
+.weekly button,
+.earn button {
+  flex: none;
+  padding: 15px 24px;
+}
+.earn {
+  background: #153733;
+  color: white;
+}
+.earn button {
+  color: #153733;
+}
+.steps > div:first-of-type {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.steps section p {
+  margin-bottom: 0;
+}
+.deals .pair {
+  margin: 20px 0 40px;
+}
+.deals .pair button {
+  padding: 32px 5%;
+  font-size: 18px;
+  gap: 16px;
+  border-radius: 22px;
+  flex-wrap: wrap;
+}
+.deals .pair button.selected {
+  background: #153733;
+  color: white;
+}
+.deals .pair span {
+  font-size: 14px;
+  font-weight: 500;
+}
+.deals .grid {
+  margin-top: 32px;
+}
+.dealItem {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 14px;
+  padding: 15px;
+  border-radius: 20px;
+  text-align: left;
+}
+.dealItem img {
+  width: 100%;
+  aspect-ratio: 1.35;
+  object-fit: cover;
+  border-radius: 13px;
+}
+.dealItem s {
+  color: #697971;
+  font-weight: 400;
+  margin-left: 8px;
+}
+.end {
+  gap: 22px;
+  flex-wrap: wrap;
+  padding: 36px 0;
+  justify-content: start;
+}
+.end span {
+  margin-left: auto;
+}
+.end button {
+  background: none;
+  border: none;
+  padding: 5px;
+}
+@media (max-width: 1270px) {
+  .top nav {
+    flex-wrap: wrap;
+    padding: 20px 0;
+    gap: 18px;
+  }
+  .rail {
+    order: 3;
+    width: 100%;
+  }
+  .scene .categories {
+    scroll-margin-top: 175px;
+  }
+  .capsule button:not(.primary) {
+    padding: 13px 20px;
+  }
+}
+@media (max-width: 870px) {
+  .top nav {
+    padding: 14px 0;
+  }
+  .top {
+    position: relative;
+  }
+  .rail {
+    overflow: auto;
+    justify-content: start;
+    scrollbar-width: thin;
+  }
+  .capsule {
+    margin: auto;
+  }
+  .capsule button:not(.primary) {
+    padding: 13px 15px;
+  }
+  .careGrid {
+    grid-template-columns: 1fr;
+  }
+  .scene .categories {
+    scroll-margin-top: 12px;
+  }
+  .steps > div:first-of-type {
+    grid-template-columns: 1fr;
+  }
+  .scene .grid {
+    gap: 32px 18px;
+  }
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .end span {
+    margin: 0;
+  }
+}
+@media (max-width: 620px) {
+  .strip {
+    font-size: 11px;
+    gap: 5px;
+    padding: 6px 10px;
+  }
+  .strip span {
+    gap: 7px;
+  }
+  .top nav {
+    gap: 15px 4px;
+  }
+  .top nav .logo {
+    font-size: 21px;
+    gap: 4px;
+  }
+  .userTools {
+    gap: 12px;
+  }
+  .userTools .spec {
+    padding: 11px 13px;
+    font-size: 12px;
+  }
+  .userTools .spec svg {
+    display: none;
+  }
+  .rail {
+    overflow: visible;
+  }
+  .capsule {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+    border-radius: 22px;
+    padding: 8px;
+  }
+  .slide {
+    display: none;
+  }
+  .capsule button:not(.primary) {
+    white-space: normal;
+    font-size: 11px;
+    flex-direction: column;
+    padding: 8px 3px;
+    gap: 5px;
+    border-radius: 16px;
+    position: relative;
+  }
+  .capsule .where svg:last-child {
+    display: none;
+  }
+  .capsule button[aria-current]:not(.primary),
+  .capsule button[aria-current]:not(.primary):hover:not(:disabled) {
+    background: #fffdf6;
+  }
+  .capsule em,
+  .capsule .unread {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+  }
+  .capsule .where span {
+    max-width: 75px;
+    white-space: nowrap;
+  }
+  .scene .hero {
+    padding: 34px 18px;
+  }
+  .scene .categories {
+    padding: 24px 0 14px;
+  }
+  main.scene {
+    padding-top: 20px;
+  }
+  .weekly,
+  .earn {
+    flex-direction: column;
+    align-items: start;
+    padding: 28px;
+  }
+  .scene .grid {
+    gap: 28px 14px;
+  }
+  .scene .bar {
+    gap: 10px;
+  }
+  .scene .bar h2 {
+    margin: 0 0 8px;
+  }
+  .scene .panel {
+    padding: 16px;
+  }
+  .condition {
+    padding: 16px;
+  }
+  .deals .grid {
+    grid-template-columns: 1fr;
+  }
+  .careGrid .stack {
+    gap: 17px;
+  }
+  .end {
+    gap: 12px;
+  }
+  .careBox {
+    padding: 18px;
+  }
+  .scene > h2,
+  .steps > h2 {
+    margin-top: 40px;
+  }
+}
+@media (max-width: 620px) {
+  .capsule:has(button:nth-of-type(5)):not(:has(button:nth-of-type(6))) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .capsule:has(button:nth-of-type(5)):not(:has(button:nth-of-type(6))) button {
+    grid-column: span 2;
+  }
+  .capsule:has(button:nth-of-type(5)):not(:has(button:nth-of-type(6)))
+    button:nth-last-child(-n + 2) {
+    grid-column: span 3;
+  }
+}
+@media (min-width: 621px) and (max-width: 870px) {
+  .rail {
+    padding-bottom: 6px;
+  }
+}
+@media (min-width: 1271px) and (max-width: 1420px) {
+  .capsule button:not(.primary) {
+    padding: 14px 11px;
+  }
+  .top nav {
+    gap: 12px;
+  }
+  .account {
+    display: none;
+  }
+}

@@ -1,0 +1,340 @@
+.hero .starCanvas,
+.licensedSky,
+.rayCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.starCanvas,
+.licensedSky {
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(90deg, #0005, #000 66%);
+}
+.hero .search,
+.hero .intro {
+  position: relative;
+}
+body:has(.workspace) {
+  background:
+    radial-gradient(ellipse at 5% 35%, #e6efe8, transparent 43%),
+    radial-gradient(ellipse at 95% 55%, #fbedde, transparent 48%), #f8f8f2;
+}
+.workspaceSky {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 48px 5%;
+  background:
+    radial-gradient(
+      ellipse at 80% 120%,
+      #e9773e 0%,
+      #955035 10%,
+      #215b50 31%,
+      transparent 60%
+    ),
+    linear-gradient(120deg, #0e302c, #16483e);
+  color: white;
+  border-radius: 30px;
+  margin-bottom: 34px;
+  min-height: 225px;
+}
+.workspaceSky:after {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(
+    from 300deg at 80% 120%,
+    transparent 0deg,
+    #ffdeb511 3deg,
+    transparent 10deg
+  );
+  mask-image: radial-gradient(ellipse 37% 150% at 80% 100%, #000, transparent);
+}
+.rayCanvas {
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent 26%, black 68%);
+}
+.workspaceSky h2 {
+  font-size: clamp(36px, 4vw, 64px);
+  margin: 16px 0 8px;
+  line-height: 1.08;
+}
+.workspaceSky small {
+  color: #f8cca5;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 11px;
+}
+.workspaceSky p {
+  color: #e4f0e7;
+  font-size: 16px;
+  margin: 0;
+  max-width: 490px;
+}
+.workspaceSky .accent {
+  flex: none;
+  color: #133b33;
+  background: #fff9ee;
+  padding: 16px 23px;
+  border-radius: 30px;
+}
+.workspaceSky .accent:hover:not(:disabled) {
+  background: #ffdec9;
+}
+.numbers,
+.inventory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+.numbers {
+  margin-bottom: 38px;
+}
+.numbers > div,
+.emptySky,
+.inventory section,
+.workspace .panel,
+.careBox {
+  background: #fffefaeb;
+  border: 1px solid #dce6dc;
+  box-shadow: 0 12px 34px #193b3210;
+  border-radius: 24px;
+}
+.numbers > div,
+.emptySky {
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.numbers i,
+.emptySky i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  color: #146756;
+  background: #dceee3;
+  border-radius: 18px;
+}
+.numbers > div:nth-child(2) i {
+  background: #ffe8d7;
+  color: #c75126;
+}
+.numbers > div:nth-child(3) i {
+  background: #f1eacf;
+  color: #826421;
+}
+.numbers span {
+  color: #516661;
+  font-size: 14px;
+  font-weight: 650;
+}
+.numbers b {
+  display: block;
+  font-size: 28px;
+  color: #113b33;
+  letter-spacing: -1px;
+}
+.emptySky {
+  justify-content: center;
+  min-height: 310px;
+  gap: 36px;
+  background:
+    radial-gradient(ellipse at 0 0, #e1f1da, transparent 45%),
+    linear-gradient(125deg, #fff, #fffaf1);
+}
+.emptySky i {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: #153e36;
+  color: #ffbd8f;
+  box-shadow:
+    0 0 0 12px #ffffff94,
+    0 0 0 13px #15373322;
+}
+.emptySky h3,
+.workspace > h3,
+.inventory h3 {
+  font-size: 24px;
+  margin: 0;
+}
+.emptySky p {
+  max-width: 395px;
+  color: #516661;
+  margin: 10px 0 22px;
+}
+.inventoryBar {
+  margin: 30px 0;
+}
+.inventoryBar label {
+  flex-direction: row;
+  align-items: center;
+  padding: 0 16px;
+  background: white;
+  border: 1px solid #dce6dc;
+  border-radius: 17px;
+}
+.inventoryBar input {
+  border: none;
+}
+.inventoryBar button {
+  border-radius: 28px;
+  padding: 12px 22px;
+}
+.inventory section {
+  overflow: hidden;
+  transition: transform 0.25s;
+}
+.inventory section:hover {
+  transform: translateY(-4px);
+}
+.inventory section > img {
+  width: 100%;
+  aspect-ratio: 1.85;
+  display: block;
+  object-fit: cover;
+}
+.inventory section > div {
+  padding: 24px;
+}
+.inventory h3 {
+  margin: 14px 0 6px;
+  font-size: 21px;
+}
+.inventory .actions {
+  margin-top: 22px;
+  gap: 12px;
+}
+.inventory .actions button {
+  flex: 1;
+}
+.inventory .actions button:first-child {
+  background: #153733;
+  color: white;
+}
+.inventory .actions button:last-child {
+  color: #ae492f;
+}
+.workspace > h3 {
+  margin: 36px 0 18px;
+}
+.workspace[data-page="Manage"] > .row.panel {
+  padding: 18px 26px;
+  margin: 12px 0;
+}
+.workspace .plot {
+  background:
+    radial-gradient(ellipse at 100% 0, #22574e, transparent 62%), #102f2c;
+  color: white;
+  padding: 34px;
+}
+.plot .bars {
+  height: 215px;
+  background: repeating-linear-gradient(
+    0deg,
+    #ffffff1a 0 1px,
+    transparent 1px 25%
+  );
+  gap: 4px;
+}
+.plot .bars div {
+  border-radius: 8px 8px 0 0;
+}
+.plot small {
+  color: #c1d9cd;
+}
+.workspace[data-page="CloudPulse"] > .row {
+  margin-bottom: 18px;
+}
+.workspace[data-page="CloudPulse"] > p {
+  background: #e4f0e8;
+  border-radius: 16px;
+  padding: 24px;
+}
+@media (max-width: 980px) {
+  .inventory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .numbers {
+    gap: 12px;
+  }
+  .numbers > div {
+    padding: 18px;
+    gap: 12px;
+  }
+  .numbers b {
+    font-size: 22px;
+  }
+  .numbers i {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 700px) {
+  .workspaceSky {
+    align-items: start;
+    flex-direction: column;
+    padding: 32px 24px;
+    border-radius: 23px;
+  }
+  .workspaceSky p {
+    font-size: 14px;
+  }
+  .workspaceSky .accent {
+    padding: 12px 16px;
+  }
+  .numbers,
+  .inventory {
+    grid-template-columns: 1fr;
+  }
+  .numbers > div {
+    border-radius: 17px;
+  }
+  .numbers span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: 1;
+  }
+  .emptySky {
+    align-items: start;
+    flex-direction: column;
+    padding: 36px;
+    gap: 25px;
+  }
+  .emptySky i {
+    width: 68px;
+    height: 68px;
+  }
+  .inventoryBar label {
+    width: 100%;
+  }
+  .inventoryBar button {
+    padding: 11px 17px;
+  }
+  .inventory section > div {
+    padding: 20px;
+  }
+  .plot .bars {
+    gap: 1px;
+  }
+  .plot .bars div {
+    min-width: 0;
+  }
+  .workspace .plot {
+    padding: 18px;
+  }
+}
