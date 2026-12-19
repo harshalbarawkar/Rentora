@@ -1,24 +1,51 @@
-# Test record
+# Testing Rentora
 
-Environment used for this package: Linux, Node 24.24, npm 11.21.3, temporary MongoDB 7.0.14, headless Chromium. Windows was not exercised. Run npm.cmd ci, npm.cmd test and npm.cmd run build from the root. First database run needs internet to download MongoDB. See test-output.txt.
+## Reproduce the checks
 
-## Verified
-- Vite production build passed. The Node test runner reported eight passes including the parent integration group.
-- Price boundaries, 90-day limit and overdue calculation.
-- Anonymous and unauthorized access, invalid roles and past dates.
-- Email verification using a test mail collector, replay rejection and listing ownership.
-- Competing approval requests for the same dates produced one HTTP 200 and one 409.
-- Fake provider with real HMAC computation rejected an invalid signature, accepted the correct callback and rejected a replay.
-- Pickup, daily reminder deduplication, extension, return, deposit rules and one review per booking.
-- Four synthetic server errors opened one incident, which an admin could resolve.
-- Chromium walkthrough used seeded demo roles to request a camera, approve it, simulate checkout, download an agreement PDF, mark pickup and return, and view CloudPulse. Desktop and 390px mobile screenshots are included.
+From the folder containing `package.json`, use Node.js 24 and npm 11. Run the commands below in PowerShell. On macOS and Linux use `npm` in place of `npm.cmd`.
 
-## Checks to run locally
-1. Register two distinct accounts against a persistent test database. Upload a small product photo as the owner, reload and confirm it persists. Try saving a negative price.
-2. Select seven days at INR 100/day with INR 200 deposit. Expect INR 830. Try a date blocked by another booking. Confirm approval conflicts return 409.
-3. Configure Razorpay test keys only. Make a test order. Close checkout once and verify the booking stays Approved. Retry with a successful test checkout. Verify the captured amount in the test dashboard, Paid status and payment reference. Never repeat a payment to troubleshoot an uncertain capture.
-4. Configure a dedicated Gmail sender and test recipients. Verify welcome, verification, approval, cancellation, receipt and reminders. Use isolated fixtures for overdue and incident emails. Inspect recipient, totals, dates and inbox delivery. Never commit credentials.
-5. Compare up to three cards, save an item, reload, inspect suggestions and submit a review after completing a booking. Upload damage evidence, check the deduction cap and record a manual refund.
-6. Check mobile keyboard navigation and a second browser. Re-run automated tests after every substantive change.
+```powershell
+npm.cmd ci
+npm.cmd test
+npm.cmd run build
+```
 
-Provider delivery, real transfers, cloud deployment and cross-platform compatibility remain unverified.
+The test suite uses a temporary MongoDB 7.0.14 process. The first run downloads the database binary. Payment and email calls use test doubles. These checks require no Atlas credentials, payment keys or Gmail account.
+
+## Recorded results
+
+| Check | Result |
+| --- | --- |
+| Node.js 24.24.0, npm 11.21.3, Linux | 13 passed, 0 failed, 0 skipped. The count includes one pricing test, eleven integration subtests and their parent group. |
+| Vite production build | Passed |
+| Chromium demo | Ran the customer, owner and administrator walkthrough below. Captured desktop screens and a 390 px mobile viewport. |
+
+The [recorded terminal output](test-output.txt) includes one `Metrics unavailable` warning. The server logs this when saving request metrics fails. The test runner still passed the incident checks. The cause of the warning was not isolated.
+
+## Automated coverage
+
+See [test/core.test.js](../test/core.test.js) for the assertions and [the development log](CODE0.md) for the five added booking scenarios.
+
+- Check the discount boundaries, invalid dates, 90-day maximum and overdue fees.
+- Register a user, verify email once, edit a listing and enforce ownership.
+- Approve overlapping requests concurrently and attempt an extension into an existing reservation.
+- Reject forged or repeated payment callbacks and accept a correctly signed response from a fake provider.
+- Exercise pickup, reminders, extensions, returns, damage evidence, complaints, deductions and reviews.
+- Send four simulated server failures on one route, confirm one incident opens and resolve it as an administrator.
+
+## Browser walkthrough
+
+Start `npm.cmd run demo` and open [Rentora](http://127.0.0.1:4000). Use the demo role buttons under **Sign in**. Sign out between roles without stopping the server.
+
+1. As a customer, select the DSLR camera kit, choose today and request a rental.
+2. As the owner, check [My listings](listings.png), then approve the [pending request](owner.png).
+3. As the customer, use **Pay in demo**, confirm payment and download the agreement PDF.
+4. In [Rentora Care](care.png), attach a sample product photo and submit a complaint about a missing accessory.
+5. As the owner, mark the item collected and then returned.
+6. As the administrator, start the review, verify the evidence, provide a resolution and close the complaint. Confirm the case shows **Closed**. Open [CloudPulse](pulse.png) to inspect service health.
+
+## Remaining checks
+
+- Verify real provider behaviour using Razorpay test credentials and a dedicated email sender. Confirm the order amount, capture status, receipt and inbox delivery.
+- Check a fresh installation on Windows and test keyboard navigation and mobile behaviour on physical devices.
+- Confirm persistent data survives a server restart using a separate test database. Review access controls, backups and image storage before deployment.

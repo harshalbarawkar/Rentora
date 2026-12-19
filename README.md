@@ -1,71 +1,174 @@
 # Rentora
-A local rental marketplace with a built-in operations dashboard. Owners can review competing rental requests without promising the same inventory twice. Customers can compare the actual cost for their dates and pay after approval. CloudPulse helps admins investigate errors in the marketplace API.
 
-![Rentora desktop marketplace](docs/marketplace.png)
+**A local rental marketplace built with MongoDB, Express, React and Node.js.**
 
-## Run the demo first
-Use Node 24 and npm 11. Extract the entire ZIP, then open the folder containing package.json in VS Code. From PowerShell run
+Rentora lets people rent equipment for a few days and lets owners manage availability, handovers and returns. Two customers can request the same camera for the same weekend, but only one overlapping reservation can be approved. If the camera comes back damaged, both parties can review dated photos and ask an administrator to resolve the issue.
 
-```powershell
-npm.cmd ci
-npm.cmd run demo
+[Run the demo](#run-the-demo) · [Architecture](#architecture) · [Testing](#testing) · [Code0 development log](#code0-development-log) · [Limitations](#limitations)
+
+![Rentora marketplace with city search, category filters and daily rental prices](docs/marketplace.png)
+
+## Run the demo
+
+Use **Node.js 24** and **npm 11**. From the repository root, where `package.json` is located, run the following commands.
+
+```sh
+npm ci
+npm run demo
 ```
 
-On other platforms use npm in place of npm.cmd. Open http://127.0.0.1:4000 after the server prints the URL. First run downloads a MongoDB 7.0.14 binary through mongodb-memory-server-core. Allow network access and extra time. If that download is unavailable, use the persistent setup below. Demo mode starts a real, disposable MongoDB process, seeds listings and isolates itself from payment and mail credentials. Stop with Ctrl+C. Data disappears on exit.
+Open [http://127.0.0.1:4000](http://127.0.0.1:4000) when the server prints the address. On Windows PowerShell, use `npm.cmd` in place of `npm` if scripts are disabled.
 
-### Three-minute walkthrough
-1. Choose **Sign in → Demo customer**. Compare two cards with the branching arrows. Tap a heart, open a listing, select today for a one-day rental and request it. For longer bookings select the last day too.
-2. Sign out. Choose **Sign in → Demo owner → Requests**. Approve the booking.
-3. Return as the customer. In **My rentals**, select **Pay in demo**, confirm the simulation and download the agreement PDF.
-4. Switch to the owner and mark the item collected. Report damage if applicable, mark it returned, then record a manual refund. The customer can now post a review.
-5. Sign in as demo admin. Open **Manage** and **CloudPulse**. A clean run can have zero incidents. The automated tests exercise the failure threshold without breaking a running service.
+The first run needs internet access to download a MongoDB 7.0.14 binary. Demo mode builds the frontend, starts a temporary MongoDB process and loads **25 sample listings**. No Atlas account, payment keys or email credentials are needed. Payments are simulated and email subjects appear in the terminal. Stopping the demo with Ctrl+C discards its data.
 
-![Booking calendar](docs/calendar.png)
-![Owner workflow](docs/owner.png)
-![CloudPulse](docs/pulse.png)
+### Try one complete rental
 
-[Mobile screenshot](docs/mobile.png) · [Photography sources](docs/photos.txt)
+Use **Sign in** to choose a demo role. Sign out between roles and keep the server running.
 
-## Persistent setup and provider testing
-From the project root, after npm ci, copy the template once. Keep .env private.
+| Step | Role | Action | Expected result |
+| --- | --- | --- | --- |
+| 1 | Customer | Open **DSLR camera kit**, select today and click **Request rental**. | A pending request appears in **My rentals**. |
+| 2 | Owner | Open **Requests** and click **Approve**. | Rentora reserves the selected date. |
+| 3 | Customer | Select **Pay in demo**, confirm and download **Agreement PDF**. | The booking shows a payment reference and the paid amount. |
+| 4 | Owner | Under **Pickup & return photos**, optionally save a pickup photo, then click **Mark collected**. | The rental becomes active. Pickup is allowed only during the rental dates. |
+| 5 | Owner | Click **Mark returned**, add a return photo if needed and record the manual deposit settlement. | The booking is completed and the customer can leave a review. |
+| 6 | Admin | Open **Manage**, **Rentora Care** and **CloudPulse**. | Review bookings, handle complaints and inspect API response times. |
+
+To try a dispute, use **Rentora Care** as the customer or owner after payment. A damage report requires a photo. Switch to the admin account to review the evidence, provide a resolution and close the case.
+
+## Features
+
+| Workspace | What users can do |
+| --- | --- |
+| Customer | Filter by city, category and price, compare up to three items, save favourites, check availability and request an extension. Recommendations use categories from views, saved items and bookings. |
+| Owner | Publish, edit, pause or remove listings, respond to requests, record item condition and review completed rental value. |
+| Rentora Care | Attach up to three photos per complaint, compare pickup and return records and follow a case through five review stages. |
+| Administration | Block accounts, moderate listings and review bookings and complaints. |
+| CloudPulse | Inspect recent API response times, errors and database connectivity. Three server errors on the same method and route within five minutes trigger one open incident. |
+
+<details>
+<summary><strong>View the booking calendar, owner requests and CloudPulse</strong></summary>
+
+### Choosing rental dates
+
+![Booking calendar showing the daily price, deposit and total](docs/calendar.png)
+
+### Reviewing a request
+
+![Owner reviewing a pending request](docs/owner.png)
+
+### Monitoring the API
+
+![CloudPulse showing database connectivity, request counts and response times](docs/pulse.png)
+
+[Mobile marketplace](docs/mobile.png)
+
+</details>
+
+## Architecture
+
+The React client and Express API share one origin. Express serves the Vite build from `dist/` and handles JSON requests under `/api`. The server checks identity, booking state and ownership before writing to MongoDB.
+
+```mermaid
+flowchart LR
+    UI[React client] -->|JSON and session cookie| API[Express API]
+    API -->|MongoDB driver| DB[(MongoDB)]
+    API -->|Response metrics| CP[CloudPulse]
+    CP -->|Logs and incidents| DB
+    API -.->|Optional checkout| RP[Razorpay]
+    API -.->|Optional notifications| Mail[Nodemailer]
+```
+
+| Area | Implementation |
+| --- | --- |
+| Frontend | React 19, Vite, CSS, Lucide React and jsPDF. Start with [src/main.jsx](src/main.jsx) and [src/Workspace.jsx](src/Workspace.jsx). |
+| API and authentication | [server/app.js](server/app.js) uses Express 5, Zod, rate limits and expiring HTTP-only session cookies. Passwords are hashed with salted scrypt. |
+| Storage | [server/data.js](server/data.js) defines indexes and demo data. MongoDB stores users, sessions, products, bookings, logs and incidents. |
+| Business rules | [rules.js](rules.js) handles pricing, dates and late charges. [care.js](care.js) defines complaint categories and stages. |
+| Integrations | [server/services.js](server/services.js) handles payment checks, email, reminders and incident detection. |
+
+### How double booking is prevented
+
+The normal flow is **Pending → Approved → Paid → Active → Completed**. While pending, a customer can cancel or an owner can reject a request.
+
+Approval sets `reserved` to true. A unique MongoDB index on `product` and `slots` applies only to reserved bookings. Each date in the slots array is protected. If two overlapping approvals arrive together, one succeeds and the other receives HTTP 409. The same constraint applies when an owner accepts an extension. A version check also guards concurrent changes to a single booking.
+
+### How pricing works
+
+Rentora counts both the pickup and return dates in India Standard Time. A booking can last 1–90 days. The discount applies to the entire rental, with the refundable deposit added after rounding the rent to whole rupees.
+
+| Days | Discount | Rent at ₹100/day | Total with ₹200 deposit |
+| ---: | ---: | ---: | ---: |
+| 6 | 0% | ₹600 | ₹800 |
+| 7 | 10% | ₹630 | ₹830 |
+| 29 | 10% | ₹2,610 | ₹2,810 |
+| 30 | 20% | ₹2,400 | ₹2,600 |
+
+At this rate, **a 30-day rental costs ₹210 less than a 29-day rental** because the 20% tier applies to every day. An approved extension recalculates the entire rental. Late returns incur the original daily rate for each overdue day.
+
+## Persistent setup
+
+Use this mode to keep records between restarts. Stop the demo first. If you already have a working `.env`, keep it. Otherwise, copy the template once.
+
 ```powershell
 Copy-Item .env.example .env
 ```
-Set MONGODB_URI to a local MongoDB database or a dedicated Atlas connection string including the database name. Configure Atlas network access and a database user if applicable. Build and start the single Express service.
-```powershell
-npm.cmd run build
-npm.cmd start
+
+On macOS or Linux, use `cp .env.example .env`. Set the following values locally. Keep passwords, keys and the actual connection string out of Git.
+
+| Variable | Purpose |
+| --- | --- |
+| `MONGODB_URI` | Required. Use a dedicated MongoDB Atlas database or a running local database such as `mongodb://127.0.0.1:27017/rentora`. |
+| `PORT` | Defaults to `4000`. |
+| `SECURE_COOKIE` | Keep `false` for local HTTP. Set `true` when served over HTTPS. |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Optional matching test credentials for provider checkout. |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Optional sender credentials. Without both, the terminal logs email subjects only. |
+| `ADMIN_EMAIL` | Optional recipient for complaint and incident notifications. |
+
+For Atlas, allow the server's IP address and give the application database user access to the intended database. Include the database name in the URI. Once the dependencies are installed with `npm ci`, build and start the server.
+
+```sh
+npm run build
+npm start
 ```
-Use the same URL as above. Rebuild after client edits. Persistent mode starts empty. Register distinct owner and customer emails, create a listing with an image in the owner account and request it from the customer account. For admin access register a third account, then run in a second terminal with the actual address
-```powershell
-npm.cmd run admin -- your-admin@example.com
+
+A fresh persistent database starts empty. Register an owner, create a listing and register a customer with a different email. To grant admin access, register a separate account you control. Replace the example email below and run the command from a second terminal in the project root.
+
+```sh
+npm run admin -- admin@example.com
 ```
-Refresh the page. Public signup accepts customer or owner only. For HTTPS deployment set SECURE_COOKIE=true, serve the frontend and API from the same origin and use a persistent Node process.
 
-### Payment and Gmail configuration
-- Use a matching pair of Razorpay **test** keys in RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET. Keep the secret server-side. Use capture-enabled checkout. The API creates an INR order in paise and checks the callback signature, order ID, captured status, currency and amount against the provider before marking Paid. Missing credentials disable real checkout. See [Razorpay Standard Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/).
-- The integration accepts live credentials, but live money is outside the verified scope. Keep test keys for assessment. Before real use, add webhook reconciliation, refund processing, payout handling and operational review. If the browser closes after capture or verification fails, reconcile against the merchant dashboard before any retry.
-- Set GMAIL_USER to a dedicated sender and GMAIL_APP_PASSWORD to a Gmail app password for an eligible account. Set ADMIN_EMAIL for incidents. Restart the server. See [Gmail transport setup](https://nodemailer.com/usage/using-gmail). Without both credentials the console shows subject-only previews. Registration sends a welcome message and a verification code when configured. Verification is optional and expires after 30 minutes. Login uses email and password.
-- Notifications cover requests, status changes, payment receipts, extensions, return reminders, overdue rentals and critical incidents. The reminder scan runs at startup and hourly while the server runs. Delivery is best effort. Check sender logs and spam folders.
-- Never upload .env, API secrets, real customer details or database exports. Use demo screenshots for public documentation.
-
-## Features and engineering choices
-- React, Vite, responsive CSS, Manrope and Lucide. Category and location filters, max price, three-way comparison, wishlist, recently viewed history and category-based recommendations from views, saved items and bookings. Recommendations appear when there is a relevant unseen item.
-- Express 5 on Node, Zod validation and the official MongoDB driver. Passwords use salted scrypt. Sessions use an expiring HttpOnly cookie. Server role checks and record ownership protect changes.
-- Daily pricing includes both endpoints in India time. 7–29 days receive 10% off, 30–90 days receive 20% off. Rent rounds to whole rupees before adding the deposit. Late charges use the original daily rate. Extension requests recalculate the whole rental on approval.
-- Listing images, damage reports, one review per completed booking, jsPDF agreements, owner rental totals, manual deposit records and admin moderation.
-- CloudPulse plots recent response times and shows API error history, a database ping and resolvable incidents.
-
-[Architecture and API](docs/ARCHITECTURE.md) · [Test plan and results](docs/TESTING.md) · [Code0 prompts and log](docs/CODE0.md)
+Sign back in to see the admin workspace. Rebuild after frontend changes. Restart the server after editing environment variables.
 
 ## Testing
-```powershell
-npm.cmd test
+
+```sh
+npm test
 ```
-Tests start a separate disposable database. They do not touch .env or charge a card.
 
-## AI development experience
-ChatGPT assisted with the initial implementation, tests and documentation. Code0 use is pending. The candidate must complete and document 3–5 genuine Code0 activities before submission. Replace this paragraph with a summary of the work, individual checks and outcomes recorded in docs/CODE0.md.
+The Node.js test runner starts an isolated MongoDB database and Express server. Tests use a fake payment provider and an in-memory email collector. They do not use your Atlas data or charge a card.
 
-## Known limitations
-This is an assessment build. Demo checkout is simulated. The production adapter has not been tested with merchant credentials or Gmail delivery. Deposit refunds, damage deductions, extensions and overdue balances are accounting records settled manually. The PDF is an unsigned template. Pending requests can be cancelled before approval. Approved unpaid reservations have no automatic expiry. Images are compressed in the browser and stored inline for a small catalogue (first 100 listings). The dashboard only sees requests that reach this process. It cannot report a total outage independently. No persistent mail retry queue, external monitoring, password recovery or full-scale load testing is included.
+The verified run reported **13 passed, 0 failed**, including the parent integration group. The [test guide](docs/TESTING.md) records one metrics warning. The suite covers overlapping approvals, consecutive rentals, invalid dates, unauthorized actions, payment verification, evidence and dispute handling, reminders and incidents.
+
+[Test source](test/core.test.js) · [Recorded output](docs/test-output.txt)
+
+## Code0 development log
+
+I used the **CodeZero AI IDE (Code0)** extension in VS Code for three development activities. ChatGPT also assisted with implementation, debugging, test corrections and documentation. See the [detailed development log](docs/CODE0.md) for the test scenarios and decisions.
+
+| Task | How Code0 helped | Independent verification and outcome |
+| --- | --- | --- |
+| Architecture review | Traced the React screens, Express routes, session handling and MongoDB indexes. | I ran the original suite and checked the concurrent approval result. One approval succeeded while the conflicting request returned 409. |
+| Booking conflict tests | Proposed and drafted five additional cases covering extensions, adjacent dates, invalid ranges, permissions and rejected writes. | The first run reported seven failures, including the parent group. Review exposed shared booking dates, an incorrect email lookup and mismatched status expectations. The corrected suite isolates products, checks stored records and restores a removed complaint assertion. All 13 checks passed on rerun. |
+| Pricing review | Compared 6, 7, 29 and 30 days at ₹100 per day. | Recalculating the totals confirmed the ₹210 drop at 30 days. The existing whole-rental discount was retained and the boundary is documented above. |
+
+## Limitations
+
+- **Use demo mode for the complete payment walkthrough.** Persistent checkout requires Razorpay credentials. End-to-end Razorpay transactions and Gmail delivery were not verified. Without payment keys, a persistent booking cannot progress through checkout.
+- Deposit refunds, extension balances and late fees are recorded for manual settlement. The downloadable agreement is unsigned.
+- Approved, unpaid reservations do not expire automatically. Images are stored inline and the catalogue query returns at most 100 listings.
+- CloudPulse observes requests reaching the running server. An independent monitor would be needed to detect a full outage.
+
+[Architecture and API](docs/ARCHITECTURE.md) · [Rentora Care guide](docs/CARE.md) · [Product photo sources](docs/photos.txt) · [Additional photos](docs/extra-photos.txt)
+
+**Author** · Harshal Ashok Barawkar

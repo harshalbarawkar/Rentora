@@ -1,29 +1,39 @@
-# Code0 development worksheet
+# Code0 development log
 
-The employer requires real use of the Code0 VS Code extension. These prompts are proposed development tasks. No Code0 session has been performed for this archive. Complete at least three, inspect the changes and keep evidence. Do not paste secrets or .env into an AI tool.
+Rentora used the CodeZero AI IDE extension in VS Code for the three tasks below. ChatGPT also assisted with the implementation, troubleshooting, test corrections and documentation. The task descriptions summarize the conversations.
 
-Open the extracted project folder in VS Code. Create a baseline Git commit after inspecting staged files. Use https://marketplace.visualstudio.com/items?itemName=frigga.code0 in VS Code. Give the extension one task at a time. If it only offers suggestions, apply the parts you understand yourself. Run npm.cmd test and npm.cmd run build, inspect git diff, and record the actual outcome including rejected suggestions.
+## 1. Review the application architecture
 
-## Prompts
-1. Read server/data.js and server/app.js. Explain how the reserved slot index handles a race. Add a test where an active rental requests an extension across a different approved booking. Assert HTTP 409 and verify the original dates are unchanged. Keep the unique index intact.
-2. Read rules.js. Add focused pricing tests for 29 and 30 days, a one-day booking and an invalid reverse range. Explain rounding and the deposit. Compare expected amounts manually before accepting edits.
-3. Review the Razorpay verification branch. Extend the injected provider tests to reject mismatched currency, amount and order ID even with a valid callback signature. Assert status remains Approved in each case. Use no network calls.
-4. Review Calendar.jsx. Improve keyboard accessibility by adding descriptive month navigation labels and an announced date-range summary. Avoid changing pricing. Explain how I can test with Tab and Enter.
-5. Review server/services.js. Add a test that two 500s and one 404 do not create an incident, then confirm a third 500 triggers one alert and a fourth does not duplicate it.
+**Question** — How do a React booking request, Express authorization and MongoDB reservations fit together?
 
-## Record genuine work here
-Replace each pending entry you use and delete unused rows. Include a short summary in the README before submitting.
+Code0 traced the request through the client, server and database. The key claim to check was whether two pending requests for the same item could both be approved for overlapping dates.
 
-| Task | What Code0 suggested | What I independently checked | Actual outcome and commit |
-|---|---|---|---|
-| 1 | Pending | | |
-| 2 | Pending | | |
-| 3 | Pending | | |
-| 4 | Pending | | |
-| 5 | Pending | | |
+**Check** — The original test run reported eight passes, including the integration group. The concurrency test sent both approvals and checked for one success and one HTTP 409. The partial unique index in [server/data.js](../server/data.js) applies to reserved slots. It allows competing requests while they are pending.
 
-## Before publishing
-- Review the source and be ready to explain the booking index, authorization, payment verification and incident window.
-- Confirm .env is ignored and only .env.example is tracked. Review git status and git diff --cached before committing.
-- Push to your own public GitHub repository. Open its URL in a signed-out browser and confirm the README screenshots render. Check the setup using a fresh clone.
-- Send the actual repository link through the employer's requested channel before the deadline.
+**Decision** — Keep the index and check extensions separately. Passing a concurrency test does not establish complete coverage.
+
+## 2. Add booking integration tests
+
+**Question** — Can a rejected action silently change a booking, or can extending a rental displace someone else's reservation?
+
+Code0 drafted five additional scenarios. The initial run reported seven failures including the parent group. Reviewing the failures exposed shared reservations, a verification email lookup that could select the wrong message and expectations that mixed up permissions and booking state.
+
+The revised [test file](../test/core.test.js) isolates each scenario with a fresh product, identifies the verification email by recipient and subject, and preserves the duplicate complaint closure check. It exercises these outcomes.
+
+| Scenario | Expected result |
+| --- | --- |
+| An active booking is extended into a reserved date | The owner's acceptance returns 409. Both stored bookings remain unchanged. |
+| Two rentals are on consecutive dates | Days 1–3 and 4–6 are both approved and have separate slots. |
+| The rental range is invalid | Past, reversed, malformed and 91-day ranges fail. Exactly 90 days succeeds. |
+| Someone else tries to approve | Anonymous requests return 401. A customer and an unrelated owner receive 403. |
+| The correct participant acts at the wrong time | Completing or extending a pending booking returns 409 and leaves the document unchanged. |
+
+**Decision** — Keep the corrected tests. No production logic needed changing for these cases. The follow-up run reported [13 passes and zero failures](test-output.txt), counting the parent group. The test update is recorded in commit `0b9c8db`.
+
+## 3. Review rental pricing
+
+**Question** — What happens at the weekly and monthly cutoffs in [rules.js](../rules.js)?
+
+Code0 identified a price drop at 30 days and suggested smoothing the discount tiers. Recalculating at ₹100/day with a ₹200 deposit produced ₹800 for 6 days, ₹830 for 7, ₹2,810 for 29 and ₹2,600 for 30.
+
+**Decision** — Keep the existing whole-period pricing and [document the trade-off](../README.md#how-pricing-works). A proposed 15% tier for days 15–29 would still make a 29-day booking cost ₹2,665, which is ₹65 more than 30 days. Changing that policy needs a separate product decision.
