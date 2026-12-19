@@ -111,7 +111,9 @@ test("Isolated MongoDB and Express", async (t) => {
         password: "longpassword",
       });
       const code = sent
-        .find((m) => m[1] === "Verify your email")[2]
+        .find(
+          (m) => m[0] === "other@example.com" && m[1] === "Verify your email",
+        )[2]
         .split(": ")
         .pop();
       assert.equal((await request(cookie, "confirm", { code })).status, 200);
@@ -284,4 +286,135 @@ test("Isolated MongoDB and Express", async (t) => {
       );
     },
   );
+
+  // A new product per scenario keeps existing reservations and pending requests
+  // from affecting these assertions. Use the same API and database indexes.
+  const bookings = db.collection("bookings");
+  async function freshProduct(name) {
+    const template = await db.collection("products").findOne({ _id: product });
+    const item = { ...template, _id: "test-" + name, title: "Test " + name };
+    await db.collection("products").insertOne(item);
+    return item._id;
+  }
+
+  async function book(item, from, to) {
+    const result = await request(customer, "book", {
+      product: item,
+      start: dateAt(from),
+      end: dateAt(to),
+    });
+    assert.equal(result.status, 200, result.data.error);
+    assert.ok(result.data.id);
+    return result.data.id;
+  }
+
+  async function action(who, id, verb, body = {}, expected = 200) {
+    const result = await request(who, "booking/" + id + "/" + verb, body);
+    assert.equal(result.status, expected, verb + " returned " + result.status);
+    return result.data;
+  }
+  const read = (_id) => bookings.findOne({ _id });
+
+  await t.test("Prevent overlapping booking extensions", async () => {
+    const item = await freshProduct("extension");
+    const first = await book(item, 0, 1);
+    await action(owner, first, "approve");
+    const { order } = await action(customer, first, "order");
+    const payment = "pay_extension";
+    await action(customer, first, "verify", {
+      razorpay_payment_id: payment,
+      razorpay_signature: createHmac("sha256", "secret")
+        .update(order + "|" + payment)
+        .digest("hex"),
+    });
+    await action(owner, first, "collect");
+    const second = await book(item, 2, 4);
+    await action(owner, second, "approve");
+
+    // Requests do not reserve extra days. Owner acceptance is the conflict point.
+    await action(customer, first, "extend", { until: dateAt(2) });
+    const before = await read(first);
+    const other = await read(second);
+    assert.equal(before.status, "Active");
+    assert.equal(before.extension, other.start);
+    assert.equal(other.reserved, true);
+    const result = await action(owner, first, "acceptExtension", {}, 409);
+    assert.equal(result.error, "Dates already reserved");
+    assert.deepEqual(await read(first), before);
+    assert.deepEqual(await read(second), other);
+  });
+
+  await t.test("Allow non-overlapping consecutive bookings", async () => {
+    const item = await freshProduct("consecutive");
+    const first = await book(item, 1, 3);
+    await action(owner, first, "approve");
+    // Rental dates are inclusive, so day 4 is the first free day.
+    const second = await book(item, 4, 6);
+    await action(owner, second, "approve");
+    const a = await read(first);
+    const b = await read(second);
+    assert.equal(a.status, "Approved");
+    assert.equal(b.status, "Approved");
+    assert.deepEqual(a.slots, [dateAt(1), dateAt(2), dateAt(3)]);
+    assert.deepEqual(b.slots, [dateAt(4), dateAt(5), dateAt(6)]);
+    assert.equal(
+      await bookings.countDocuments({ product: item, reserved: true }),
+      2,
+    );
+  });
+
+  await t.test("Reject invalid rental date ranges", async () => {
+    const item = await freshProduct("invalid-dates");
+    const count = () => bookings.countDocuments({ product: item });
+    const before = await count();
+    for (const [start, end] of [
+      [dateAt(-1), dateAt(1)],
+      [dateAt(3), dateAt(2)],
+      [dateAt(), dateAt(90)], // 91 inclusive days
+      ["bad-date", dateAt(2)],
+    ]) {
+      const result = await request(customer, "book", {
+        product: item,
+        start,
+        end,
+      });
+      assert.equal(result.status, 400, start + " to " + end);
+      assert.equal(await count(), before);
+    }
+    await book(item, 0, 89); // exactly 90 days must still be accepted
+    assert.equal(await count(), before + 1);
+  });
+
+  await t.test("Prevent unauthorized booking approval", async () => {
+    const item = await freshProduct("authorization");
+    const id = await book(item, 1, 2);
+    const before = await read(id);
+    const other = await request("", "auth/register", {
+      name: "Independent owner",
+      email: "another-owner@example.com",
+      role: "owner",
+      password: "TestAccount42!",
+    });
+    assert.equal(other.status, 200);
+    assert.ok(other.cookie);
+    await action("", id, "approve", {}, 401);
+    await action(customer, id, "approve", {}, 403);
+    await action(other.cookie, id, "approve", {}, 403);
+    assert.deepEqual(await read(id), before);
+    await action(owner, id, "approve");
+    assert.equal((await read(id)).status, "Approved");
+  });
+
+  await t.test("Rejected operations do not modify booking data", async () => {
+    const item = await freshProduct("state");
+    const id = await book(item, 2, 3);
+    const before = await read(id);
+    assert.equal(before.status, "Pending");
+    // A valid owner with an invalid state exercises the 409 branch, not the
+    // 403 permission guard that would reject a customer first.
+    await action(owner, id, "complete", {}, 409);
+    assert.deepEqual(await read(id), before);
+    await action(customer, id, "extend", { until: dateAt(4) }, 409);
+    assert.deepEqual(await read(id), before);
+  });
 });
